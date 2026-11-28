@@ -1,0 +1,11 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import FormattedDate from './FormattedDate.astro';
+interface Props { post: CollectionEntry<'blog'>; }
+const { post } = Astro.props;
+---
+<a href={`/blog/${post.id}/`} class="card group flex flex-col gap-2 hover:text-ink">
+  <FormattedDate date={post.data.pubDate} />
+  <h3 class="font-display text-xl font-bold group-hover:underline">{post.data.title}</h3>
+  <p class="leading-relaxed">{post.data.description}</p>
+</a>

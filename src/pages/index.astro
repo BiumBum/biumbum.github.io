@@ -1,59 +1,54 @@
 ---
-import BaseHead from '../components/BaseHead.astro';
-import Footer from '../components/Footer.astro';
-import Header from '../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
----
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PostCard from '../components/PostCard.astro';
 
-<!doctype html>
-<html lang="en">
-	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-	</head>
-	<body>
-		<Header />
-		<main>
-			<h1>🧑‍🚀 Hello, Astronaut!</h1>
-			<p>
-				Welcome to the official <a href="https://astro.build/">Astro</a> blog starter template. This
-				template serves as a lightweight, minimally-styled starting point for anyone looking to
-				build a personal website, blog, or portfolio with Astro.
-			</p>
-			<p>
-				This template comes with a few integrations already configured in your{' '}
-				<code>astro.config.mjs</code> file. You can customize your setup with{' '}
-				<a href="https://astro.build/integrations">Astro Integrations</a> to add tools like
-				Tailwind, React, or Vue to your project.
-			</p>
-			<p>Here are a few ideas on how to get started with the template:</p>
-			<ul>
-				<li>
-					Edit this page in <code>src/pages/index.astro</code>
-				</li>
-				<li>
-					Edit the site header items in <code>src/components/Header.astro</code>
-				</li>
-				<li>
-					Add your name to the footer in <code>src/components/Footer.astro</code>
-				</li>
-				<li>
-					Check out the included blog posts in <code>src/content/blog/</code>
-				</li>
-				<li>
-					Customize the blog post page layout in <code>src/layouts/BlogPost.astro</code>
-				</li>
-			</ul>
-			<p>
-				Have fun! If you get stuck, remember to{' '}
-				<a href="https://docs.astro.build/">read the docs</a> or{' '}
-				<a href="https://astro.build/chat">join us on Discord</a> to ask questions.
-			</p>
-			<p>
-				Looking for a blog template with a bit more personality? Check out{' '}
-				<a href="https://github.com/Charca/astro-blog-template">astro-blog-template</a> by{' '}
-				<a href="https://twitter.com/Charca">Maxi Ferreira</a>.
-			</p>
-		</main>
-		<Footer />
-	</body>
-</html>
+const posts = (await getCollection('blog'))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 3);
+
+const chips = [
+  ['Lập trình viên', 'bg-sun -rotate-3'],
+  ['Vibe coder', 'bg-white rotate-2'],
+  ['Du lịch', 'bg-bubble -rotate-1'],
+  ['Content creator', 'bg-mint rotate-3'],
+];
+const projects = [
+  ['AI Trip Planner', 'Gợi ý lịch trình du lịch từ sở thích của bạn.'],
+  ['Bản đồ chuyến đi', 'Ảnh và video gắn với từng điểm đến trên bản đồ.'],
+  ['Vibe App mỗi tuần', 'Mỗi tuần một ứng dụng nhỏ, dựng cùng AI.'],
+];
+---
+<Base>
+  <div class="mx-auto flex max-w-6xl flex-col gap-20 px-6">
+    <section class="flex flex-col gap-6">
+      <div class="flex flex-wrap gap-3">
+        {chips.map(([t, c]) => <span class={`chip ${c}`}>{t}</span>)}
+      </div>
+      <h1 class="font-display text-5xl leading-[0.98] font-bold md:text-7xl lg:text-[104px]">Code theo vibe,<br />sống theo vibe.</h1>
+      <p class="max-w-2xl text-xl leading-relaxed">Code bằng cảm hứng, du lịch bằng tò mò. Mình dựng sản phẩm với AI, quay lại hành trình và kể cho bạn nghe tất cả.</p>
+    </section>
+
+    <section id="du-an" class="flex flex-col gap-6">
+      <h2 class="font-display text-4xl font-bold">Đang làm gì? <span class="font-body text-base font-medium">(dự án mẫu)</span></h2>
+      <div class="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+        {projects.map(([name, desc]) => (
+          <div class="card flex flex-col gap-2">
+            <h3 class="font-display text-xl font-bold">{name}</h3>
+            <p class="leading-relaxed">{desc}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="flex flex-col gap-6">
+      <div class="flex flex-wrap items-baseline justify-between gap-3">
+        <h2 class="font-display text-4xl font-bold">Bài viết mới</h2>
+        <a href="/blog/" class="font-bold underline underline-offset-4">Xem tất cả bài viết</a>
+      </div>
+      {posts.length === 0
+        ? <p class="text-lg">Chưa có bài viết nào. Thêm file Markdown vào src/content/blog để bắt đầu.</p>
+        : <div class="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">{posts.map((p) => <PostCard post={p} />)}</div>}
+    </section>
+  </div>
+</Base>
