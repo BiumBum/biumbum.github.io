@@ -8,7 +8,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://biumbum.github.io',
+  site: 'https://bumvibe.biumbum1709.workers.dev/',
   integrations: [mdx(), sitemap()],
 
   fonts: [
