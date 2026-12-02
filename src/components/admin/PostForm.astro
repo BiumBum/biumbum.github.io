@@ -1,0 +1,85 @@
+---
+import type { PostFormValues } from '../../lib/admin-posts';
+
+interface Props {
+  values: PostFormValues;
+  error?: string | null;
+  submitLabel: string;
+}
+const { values, error = null, submitLabel } = Astro.props;
+
+const field = 'w-full rounded-xl border-[3px] border-ink bg-white px-4 py-2 text-base font-normal';
+const label = 'flex flex-col gap-1 font-bold';
+const hint = 'text-sm font-normal text-ink/70';
+---
+<form method="POST" class="flex flex-col gap-5">
+  {error && <p role="alert" class="rounded-xl border-[3px] border-ink bg-bubble p-3 font-medium">{error}</p>}
+
+  <label class={label}>Tiêu đề
+    <input name="title" value={values.title} required maxlength="200" class={field} />
+  </label>
+  <label class={label}>Slug (địa chỉ bài viết)
+    <input name="slug" value={values.slug} maxlength="100" class={field} placeholder="để trống sẽ tự tạo từ tiêu đề" />
+    <span class={hint}>Đổi slug của bài đã đăng sẽ làm đổi địa chỉ bài.</span>
+  </label>
+  <label class={label}>Mô tả ngắn
+    <textarea name="description" rows="2" maxlength="300" class={field}>{values.description}</textarea>
+  </label>
+  <label class={label}>Tag
+    <input name="tags" value={values.tags} class={field} placeholder="vibe coding, du lịch" />
+    <span class={hint}>Phân cách bằng dấu phẩy.</span>
+  </label>
+
+  <div class="grid gap-6 lg:grid-cols-2">
+    <label class={label}>Nội dung (Markdown)
+      <textarea id="content" name="content" rows="24" class={`${field} font-mono text-sm`}>{values.content}</textarea>
+    </label>
+    <div class="flex flex-col gap-1">
+      <span class="font-bold">Xem trước</span>
+      <div id="preview" class="card prose-bum min-h-64 overflow-auto"></div>
+    </div>
+  </div>
+
+  <div class="grid gap-5 sm:grid-cols-2">
+    <label class={label}>Trạng thái
+      <select name="status" class={field}>
+        <option value="draft" selected={values.status === 'draft'}>Nháp</option>
+        <option value="published" selected={values.status === 'published'}>Đăng</option>
+      </select>
+    </label>
+    <label class={label}>Ngày giờ đăng (giờ Việt Nam)
+      <input type="datetime-local" name="published_at" value={values.publishedAt} class={field} />
+      <span class={hint}>Để trống = đăng ngay khi lưu. Chọn giờ trong tương lai để hẹn đăng.</span>
+    </label>
+  </div>
+
+  <button type="submit" class="self-start rounded-full border-[3px] border-ink bg-sun px-8 py-3 font-bold">{submitLabel}</button>
+</form>
+
+<script>
+  const textarea = document.getElementById('content') as HTMLTextAreaElement | null;
+  const output = document.getElementById('preview');
+  let timer: number | undefined;
+
+  async function render() {
+    if (!textarea || !output) return;
+    try {
+      const res = await fetch('/api/admin/preview', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ content: textarea.value }),
+      });
+      if (res.ok) output.innerHTML = (await res.json()).html;
+    } catch {
+      /* bỏ qua lỗi mạng tạm thời */
+    }
+  }
+
+  if (textarea && output) {
+    textarea.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(render, 400);
+    });
+    render();
+  }
+</script>

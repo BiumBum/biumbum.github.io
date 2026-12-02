@@ -1,0 +1,53 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PostForm from '../../../components/admin/PostForm.astro';
+import { deletePost, getPostForEdit, parseForm, slugTaken, updatePost } from '../../../lib/admin-posts';
+
+export const prerender = false;
+
+const id = Number(Astro.params.id);
+if (!Number.isInteger(id) || id < 1) return Astro.rewrite('/404');
+const existing = await getPostForEdit(id);
+if (!existing) return Astro.rewrite('/404');
+
+let values = existing.values;
+let error: string | null = null;
+const saved = Astro.url.searchParams.get('saved') === '1';
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  if (form.get('intent') === 'delete') {
+    await deletePost(id);
+    return Astro.redirect('/admin?deleted=1');
+  }
+  const parsed = parseForm(form);
+  values = parsed.values;
+  if (parsed.error) {
+    error = parsed.error;
+  } else if (await slugTaken(parsed.input!.slug, id)) {
+    error = 'Slug này đã được dùng cho bài khác.';
+  } else {
+    await updatePost(id, parsed.input!);
+    return Astro.redirect(`/admin/posts/${id}?saved=1`);
+  }
+}
+
+const post = existing.post;
+const isLive = post.status === 'published' && post.publishedAt && post.publishedAt <= new Date();
+---
+<Base title="Sửa bài viết" noindex>
+  <div class="mx-auto flex max-w-6xl flex-col gap-6 px-6">
+    <a href="/admin" class="font-bold underline underline-offset-4">← Danh sách bài</a>
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <h1 class="font-display text-5xl font-bold">Sửa bài viết</h1>
+      {isLive && <a href={`/blog/${post.slug}/`} class="font-bold underline underline-offset-4">Xem trên web</a>}
+    </div>
+    {saved && <p role="status" class="rounded-xl border-[3px] border-ink bg-mint p-3 font-medium">Đã lưu.</p>}
+    <PostForm values={values} error={error} submitLabel="Lưu thay đổi" />
+
+    <form method="POST" onsubmit="return confirm('Xóa bài này? Hành động không thể hoàn tác.')" class="border-t-[3px] border-ink pt-6">
+      <input type="hidden" name="intent" value="delete" />
+      <button type="submit" class="rounded-full border-[3px] border-ink bg-bubble px-6 py-2 font-bold">Xóa bài này</button>
+    </form>
+  </div>
+</Base>
