@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+
+export const prerender = false;
+
+const user = Astro.locals.user!;
+---
+<Base title="Quản trị" noindex>
+  <div class="mx-auto flex max-w-3xl flex-col gap-6 px-6">
+    <h1 class="font-display text-5xl font-bold">Quản trị</h1>
+    <div class="card flex flex-col gap-4">
+      <p class="text-lg">Xin chào <strong>{user.login}</strong>, bạn đã đăng nhập thành công.</p>
+      <p>Trang quản lý bài viết sẽ có ở bước tiếp theo.</p>
+      <div class="flex flex-wrap items-center gap-4">
+        <a href="/blog/" class="font-bold underline underline-offset-4">Xem blog</a>
+        <form method="POST" action="/admin/logout">
+          <button type="submit" class="rounded-full border-[3px] border-ink bg-white px-5 py-2 font-bold">Đăng xuất</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</Base>
