@@ -1,0 +1,44 @@
+---
+import Base from '../../../../../layouts/Base.astro';
+import { getRevision, restoreRevision } from '../../../../../lib/revisions';
+import { renderMarkdown } from '../../../../../lib/markdown';
+
+export const prerender = false;
+
+const postId = Number(Astro.params.id);
+const revId = Number(Astro.params.revId);
+if (!Number.isInteger(postId) || postId < 1 || !Number.isInteger(revId) || revId < 1) {
+  return Astro.rewrite('/404');
+}
+const data = await getRevision(postId, revId);
+if (!data) return Astro.rewrite('/404');
+
+if (Astro.request.method === 'POST') {
+  await restoreRevision(postId, revId);
+  return Astro.redirect(`/admin/posts/${postId}?restored=1`);
+}
+
+const { revision, post } = data;
+const html = await renderMarkdown(revision.content);
+const savedAt = revision.createdAt.toLocaleString('vi-VN', {
+  timeZone: 'Asia/Ho_Chi_Minh',
+  dateStyle: 'short',
+  timeStyle: 'short',
+});
+---
+<Base title="Bản cũ của bài viết" noindex>
+  <div class="mx-auto flex max-w-4xl flex-col gap-6 px-6">
+    <a href={`/admin/posts/${postId}`} class="font-bold underline underline-offset-4">← Quay lại bài "{post.title}"</a>
+    <h1 class="font-display text-4xl font-bold">Bản cũ, lưu khi sửa lúc {savedAt}</h1>
+
+    <div class="card flex flex-col gap-4 p-6 md:p-10">
+      <h2 class="font-display text-3xl font-bold">{revision.title}</h2>
+      {revision.description && <p class="text-lg">{revision.description}</p>}
+      <div class="prose-bum" set:html={html} />
+    </div>
+
+    <form method="POST" onsubmit="return confirm('Khôi phục bản này? Bản hiện tại vẫn được giữ trong lịch sử.')">
+      <button type="submit" class="rounded-full border-[3px] border-ink bg-sun px-8 py-3 font-bold">Khôi phục bản này</button>
+    </form>
+  </div>
+</Base>
