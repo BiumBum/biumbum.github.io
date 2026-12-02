@@ -1,11 +1,11 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import PostCard from '../components/PostCard.astro';
+import { getPublishedPosts } from '../lib/posts';
 
-const posts = (await getCollection('blog'))
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-  .slice(0, 3);
+export const prerender = false;
+
+const posts = await getPublishedPosts(3);
 
 const chips = [
   ['Lập trình viên', 'bg-sun -rotate-3'],
@@ -47,7 +47,7 @@ const projects = [
         <a href="/blog/" class="font-bold underline underline-offset-4">Xem tất cả bài viết</a>
       </div>
       {posts.length === 0
-        ? <p class="text-lg">Chưa có bài viết nào. Thêm file Markdown vào src/content/blog để bắt đầu.</p>
+        ? <p class="text-lg">Chưa có bài viết nào.</p>
         : <div class="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">{posts.map((p) => <PostCard post={p} />)}</div>}
     </section>
   </div>
