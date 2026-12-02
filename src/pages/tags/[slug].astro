@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getTagBySlug, getPublishedPostsByTag } from '../../lib/posts';
+
+export const prerender = false;
+
+const slug = Astro.params.slug;
+const tag = slug ? await getTagBySlug(slug) : null;
+const posts = tag ? await getPublishedPostsByTag(tag.id) : [];
+if (!tag || posts.length === 0) return Astro.rewrite('/404');
+---
+<Base title={`Chủ đề: ${tag.name}`} description={`Các bài viết về ${tag.name}.`}>
+  <div class="mx-auto max-w-6xl px-6">
+    <a href="/tags/" class="font-bold underline underline-offset-4">← Tất cả chủ đề</a>
+    <h1 class="font-display mt-4 mb-8 text-5xl font-bold">{tag.name}</h1>
+    <div class="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">{posts.map((p) => <PostCard post={p} />)}</div>
+  </div>
+</Base>

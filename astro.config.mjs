@@ -1,7 +1,6 @@
 // @ts-check
 
 import mdx from '@astrojs/mdx';
-import sitemap from '@astrojs/sitemap';
 import { defineConfig, fontProviders } from 'astro/config';
 
 import tailwindcss from '@tailwindcss/vite';
@@ -11,8 +10,7 @@ import cloudflare from '@astrojs/cloudflare';
 // https://astro.build/config
 export default defineConfig({
     site: 'https://bumvibe.biumbum1709.workers.dev/',
-    integrations: [mdx(), sitemap()],
-
+    integrations: [mdx()],
     security: { checkOrigin: true },
     fonts: [
         {
