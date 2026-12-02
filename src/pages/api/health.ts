@@ -1,9 +1,11 @@
 import type { APIRoute } from 'astro';
-import { env } from 'cloudflare:workers';
+import { count } from 'drizzle-orm';
+import { getDb, posts } from '../../db';
 
 export const prerender = false;
 
 export const GET: APIRoute = async () => {
-  const row = await env.DB.prepare("SELECT 1 AS ok, datetime('now') AS now").first();
-  return Response.json({ db: 'ok', ...row });
+  const db = getDb();
+  const [row] = await db.select({ total: count() }).from(posts);
+  return Response.json({ db: 'ok', posts: row.total });
 };
