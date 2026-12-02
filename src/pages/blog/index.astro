@@ -1,15 +1,22 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PostCard from '../../components/PostCard.astro';
-import { getPublishedPosts } from '../../lib/posts';
+import { getPublishedPosts, getTagsWithCounts } from '../../lib/posts';
 
 export const prerender = false;
 
-const posts = await getPublishedPosts();
+const [posts, tags] = await Promise.all([getPublishedPosts(), getTagsWithCounts()]);
 ---
 <Base title="Blog" description="Bài viết về vibe coding, du lịch và làm nội dung.">
-  <div class="mx-auto max-w-6xl px-6">
-    <h1 class="font-display mb-8 text-5xl font-bold">Blog</h1>
+  <div class="mx-auto flex max-w-6xl flex-col gap-8 px-6">
+    <h1 class="font-display text-5xl font-bold">Blog</h1>
+    {tags.length > 0 && (
+      <ul class="flex flex-wrap gap-3" aria-label="Chủ đề">
+        {tags.map((t) => (
+          <li><a href={`/tags/${t.slug}/`} class="chip bg-sun">{t.name}</a></li>
+        ))}
+      </ul>
+    )}
     {posts.length === 0
       ? <p class="text-lg">Chưa có bài viết nào.</p>
       : <div class="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">{posts.map((p) => <PostCard post={p} />)}</div>}

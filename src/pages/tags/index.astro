@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getTagsWithCounts } from '../../lib/posts';
+
+export const prerender = false;
+
+const tags = await getTagsWithCounts();
+---
+<Base title="Chủ đề" description="Các chủ đề trong blog.">
+  <div class="mx-auto max-w-6xl px-6">
+    <h1 class="font-display mb-8 text-5xl font-bold">Chủ đề</h1>
+    {tags.length === 0
+      ? <p class="text-lg">Chưa có chủ đề nào.</p>
+      : (
+        <ul class="flex flex-wrap gap-3">
+          {tags.map((t) => (
+            <li><a href={`/tags/${t.slug}/`} class="chip bg-sun">{t.name} ({t.n})</a></li>
+          ))}
+        </ul>
+      )}
+  </div>
+</Base>
