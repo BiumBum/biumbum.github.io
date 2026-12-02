@@ -1,13 +1,17 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import PostCard from '../../components/PostCard.astro';
+import { getPublishedPosts } from '../../lib/posts';
 
-const posts = (await getCollection('blog')).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+export const prerender = false;
+
+const posts = await getPublishedPosts();
 ---
 <Base title="Blog" description="Bài viết về vibe coding, du lịch và làm nội dung.">
   <div class="mx-auto max-w-6xl px-6">
     <h1 class="font-display mb-8 text-5xl font-bold">Blog</h1>
-    <div class="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">{posts.map((p) => <PostCard post={p} />)}</div>
+    {posts.length === 0
+      ? <p class="text-lg">Chưa có bài viết nào.</p>
+      : <div class="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">{posts.map((p) => <PostCard post={p} />)}</div>}
   </div>
 </Base>

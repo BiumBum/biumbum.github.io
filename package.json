@@ -25,8 +25,14 @@
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.13",
     "drizzle-orm": "^0.45.4",
+    "rehype-sanitize": "^6.0.0",
+    "rehype-stringify": "^10.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-parse": "^11.0.0",
+    "remark-rehype": "^11.1.2",
     "sharp": "^0.35.0",
     "tailwindcss": "^4.3.5",
+    "unified": "^11.0.5",
     "wrangler": "^4.169.1"
   },
   "devDependencies": {
