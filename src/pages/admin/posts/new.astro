@@ -1,0 +1,30 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PostForm from '../../../components/admin/PostForm.astro';
+import { createPost, emptyValues, parseForm, slugTaken } from '../../../lib/admin-posts';
+
+export const prerender = false;
+
+let values = emptyValues();
+let error: string | null = null;
+
+if (Astro.request.method === 'POST') {
+  const parsed = parseForm(await Astro.request.formData());
+  values = parsed.values;
+  if (parsed.error) {
+    error = parsed.error;
+  } else if (await slugTaken(parsed.input!.slug)) {
+    error = 'Slug này đã được dùng cho bài khác.';
+  } else {
+    const id = await createPost(parsed.input!);
+    return Astro.redirect(`/admin/posts/${id}?saved=1`);
+  }
+}
+---
+<Base title="Bài viết mới" noindex>
+  <div class="mx-auto flex max-w-6xl flex-col gap-6 px-6">
+    <a href="/admin" class="font-bold underline underline-offset-4">← Danh sách bài</a>
+    <h1 class="font-display text-5xl font-bold">Bài viết mới</h1>
+    <PostForm values={values} error={error} submitLabel="Tạo bài" />
+  </div>
+</Base>

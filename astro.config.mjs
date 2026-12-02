@@ -13,6 +13,7 @@ export default defineConfig({
     site: 'https://bumvibe.biumbum1709.workers.dev/',
     integrations: [mdx(), sitemap()],
 
+    security: { checkOrigin: true },
     fonts: [
         {
             provider: fontProviders.local(),

@@ -3,5 +3,5 @@ interface Props { date: Date; }
 const { date } = Astro.props;
 ---
 <time datetime={date.toISOString()} class="text-sm font-medium text-ink/70">
-  {date.toLocaleDateString('vi-VN', { day: 'numeric', month: 'numeric', year: 'numeric' })}
+  {date.toLocaleDateString('vi-VN', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' })}
 </time>

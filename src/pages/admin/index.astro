@@ -1,22 +1,58 @@
 ---
 import Base from '../../layouts/Base.astro';
+import FormattedDate from '../../components/FormattedDate.astro';
+import { listAllPosts } from '../../lib/admin-posts';
 
 export const prerender = false;
 
 const user = Astro.locals.user!;
+const items = await listAllPosts();
+const now = new Date();
+const deleted = Astro.url.searchParams.get('deleted') === '1';
+
+const statusOf = (p: (typeof items)[number]) =>
+  p.status === 'draft'
+    ? { label: 'Nháp', color: 'bg-white' }
+    : p.publishedAt && p.publishedAt > now
+      ? { label: 'Hẹn giờ', color: 'bg-sun' }
+      : { label: 'Đã đăng', color: 'bg-mint' };
 ---
 <Base title="Quản trị" noindex>
-  <div class="mx-auto flex max-w-3xl flex-col gap-6 px-6">
-    <h1 class="font-display text-5xl font-bold">Quản trị</h1>
-    <div class="card flex flex-col gap-4">
-      <p class="text-lg">Xin chào <strong>{user.login}</strong>, bạn đã đăng nhập thành công.</p>
-      <p>Trang quản lý bài viết sẽ có ở bước tiếp theo.</p>
+  <div class="mx-auto flex max-w-4xl flex-col gap-6 px-6">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <h1 class="font-display text-5xl font-bold">Bài viết</h1>
       <div class="flex flex-wrap items-center gap-4">
-        <a href="/blog/" class="font-bold underline underline-offset-4">Xem blog</a>
+        <span class="font-medium">{user.login}</span>
         <form method="POST" action="/admin/logout">
-          <button type="submit" class="rounded-full border-[3px] border-ink bg-white px-5 py-2 font-bold">Đăng xuất</button>
+          <button type="submit" class="rounded-full border-[3px] border-ink bg-white px-4 py-1 font-bold">Đăng xuất</button>
         </form>
       </div>
     </div>
+
+    {deleted && <p role="status" class="rounded-xl border-[3px] border-ink bg-mint p-3 font-medium">Đã xóa bài viết.</p>}
+
+    <a href="/admin/posts/new" class="self-start rounded-full border-[3px] border-ink bg-sun px-6 py-3 font-bold">+ Bài mới</a>
+
+    {items.length === 0
+      ? <p class="text-lg">Chưa có bài viết nào.</p>
+      : (
+        <ul class="flex flex-col gap-4">
+          {items.map((p) => {
+            const s = statusOf(p);
+            return (
+              <li class="card flex flex-wrap items-center justify-between gap-3">
+                <div class="flex min-w-0 flex-col gap-1">
+                  <a href={`/admin/posts/${p.id}`} class="font-display text-xl font-bold hover:underline">{p.title}</a>
+                  <div class="flex flex-wrap items-center gap-3 text-sm">
+                    <span class={`chip ${s.color}`}>{s.label}</span>
+                    {p.publishedAt && <FormattedDate date={p.publishedAt} />}
+                  </div>
+                </div>
+                <a href={`/admin/posts/${p.id}`} class="font-bold underline underline-offset-4">Sửa</a>
+              </li>
+            );
+          })}
+        </ul>
+      )}
   </div>
 </Base>
